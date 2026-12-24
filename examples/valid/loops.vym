@@ -1,0 +1,22 @@
+$~
+   Tests while loops, break, continue, and modulo.
+   Sums odd numbers from 1 to 10 (1 + 3 + 5 + 7 + 9 = 25).
+~$
+proc root() -> int {
+    int i = 0;
+    int total = 0;
+
+    while (i < 100) {
+        i = i + 1;
+        if (i > 10) {
+            break;
+        }
+        if (i % 2 == 0) {
+            continue;
+        }
+        total = total + i;
+    }
+
+    print(total);
+    return total;
+}

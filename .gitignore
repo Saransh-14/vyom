@@ -1,0 +1,7 @@
+#Compiled java bytecode
+out/
+*.class
+
+#Future compiler build artifacts (from as/ld)
+*.o
+*.s

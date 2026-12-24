@@ -1,0 +1,4 @@
+$~ This multi-line comment never closes
+proc root() -> int {
+    return 0;
+}

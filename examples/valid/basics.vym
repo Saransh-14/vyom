@@ -1,0 +1,35 @@
+~~ Basic functions, variables, math, logic, char/string, and branching
+
+proc add_and_double(int a, int b) -> int {
+    int sum;
+    sum = a + b;
+    return sum * 2;
+}
+
+proc is_positive(int n) -> boolean {
+    if (n > 0) {
+        return true;
+    } else {
+        return false;
+    }
+}
+
+proc root() -> int {
+    int x = 6;
+    int y = 4;
+    int result = add_and_double(x, y);
+    int negated = -result;
+    char grade = 'a';
+    string msg = "~~ not a comment\n";
+
+    if (is_positive(result) && result > 10 && negated < 0) {
+        print(result);
+        print(grade);
+        print(msg);
+        return result;
+    } else if (result == 10 || !(y != 4)) {
+        return 1;
+    } else {
+        return 0;
+    }
+}
