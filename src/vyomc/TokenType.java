@@ -1,0 +1,34 @@
+package vyomc;
+
+public enum TokenType{
+//Delimiters (6)
+LPAREN, RPAREN,
+LBRACE, RBRACE,
+COMMA, SEMICOLON,
+
+//Arrow & Assignment (2)
+ARROW, EQUAL,
+
+//Arithmetic (5)
+PLUS, MINUS, STAR, SLASH, PERCENT,
+
+//Comparison (6)
+EQUAL_EQUAL, BANG_EQUAL,
+LESS, LESS_EQUAL,
+GREATER, GREATER_EQUAL,
+
+//Logical (3)
+AND_AND, OR_OR, BANG,
+
+//Keywords (15)
+PROC, IF, ELSE, WHILE,
+RETURN, BREAK, CONTINUE, PRINT,
+INT, BOOLEAN, CHAR, STRING, VOID,
+TRUE, FALSE,
+
+//Identifiers & Literals (4)
+IDENT, INT_LITERAL, CHAR_LITERAL, STRING_LITERAL,
+
+//End of Input (1)
+EOF
+}
