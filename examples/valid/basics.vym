@@ -6,7 +6,7 @@ proc add_and_double(int a, int b) -> int {
     return sum * 2;
 }
 
-proc is_positive(int n) -> boolean {
+proc is_positive(int n) -> bool {
     if (n > 0) {
         return true;
     } else {

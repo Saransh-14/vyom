@@ -1,6 +1,8 @@
 #Compiled java bytecode
 out/
 *.class
+.vscode/
+
 
 #Future compiler build artifacts (from as/ld)
 *.o

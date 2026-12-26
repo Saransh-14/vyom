@@ -19,7 +19,7 @@
 
 ### Keywords
 `proc`, `if`, `else`, `while`, `return`, `break`, `continue`, `print`,
-`int`, `boolean`, `char`, `string`, `void`, `true`, `false`
+`int`, `bool`, `char`, `string`, `void`, `true`, `false`
 
 ### Literals
 - **Integer:** one or more ASCII digits (e.g., `0`, `42`). Represents a 64-bit signed value.
@@ -37,7 +37,7 @@
 
 ## 2. Types (v0.1)
 - `int` — 64-bit signed integer
-- `boolean` — logical `true` or `false`
+- `bool` — logical `true` or `false`
 - `char` — single character
 - `string` — text sequence
 - `void` — allowed only as a function return type (procedure returns no value)
