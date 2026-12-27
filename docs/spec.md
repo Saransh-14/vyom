@@ -62,7 +62,7 @@ Assignment (`name = expr;`) is a statement in v0.1, not an expression (no `a = b
 program     = { func_decl } ;
 func_decl   = "proc" IDENT "(" [ param_list ] ")" "->" type block ;
 param_list  = type IDENT { "," type IDENT } ;
-type        = "int" | "boolean" | "char" | "string" | "void" ;
+type        = "int" | "bool" | "char" | "string" | "void" ;
 block       = "{" { stmt } "}" ;
 
 stmt        = var_decl
@@ -76,7 +76,7 @@ stmt        = var_decl
             | expr_stmt ;
 
 var_decl    = base_type IDENT [ "=" expr ] ";" ;
-base_type   = "int" | "boolean" | "char" | "string" ;
+base_type   = "int" | "bool" | "char" | "string" ;
 assign_stmt = IDENT "=" expr ";" ;
 if_stmt     = "if" "(" expr ")" block { "else" "if" "(" expr ")" block } [ "else" block ] ;
 while_stmt  = "while" "(" expr ")" block ;
