@@ -4,7 +4,6 @@ package vyomc;
 import java.util.ArrayList;
 import java.util.List;
 
-
 public class Parser {
     
     private static final class ParseException extends RuntimeException{}
@@ -215,7 +214,7 @@ public class Parser {
 
     private Expr finishCall(Token callee){
         List<Expr> arguments = new ArrayList<>();
-        if (!match(TokenType.RPAREN)){
+        if (!check(TokenType.RPAREN)){
             do{
                 arguments.add(parseExpression());
             }while(match(TokenType.COMMA));
@@ -238,7 +237,7 @@ public class Parser {
         String actual = raw.substring(1, raw.length()-1);
         if (actual.length()==1) return actual.charAt(0);
         if (actual.charAt(0)=='\\' && actual.length()>=2){
-            return switch(actual.charAt(0)) {
+            return switch(actual.charAt(1)) {
                 case 'n' -> '\n';
                 case 't' -> '\t';
                 case '\\' -> '\\';
@@ -269,6 +268,157 @@ public class Parser {
             }
         }
         return sb.toString();        
+    }
+
+    // ================= Declarations & Statements =================
+
+    private Program.FuncDecl parseFunction(){
+        consume(TokenType.PROC, "Expected 'proc' to start a function declaration.");
+        Token name = consume(TokenType.IDENT, "Expected function name.");
+        consume(TokenType.LPAREN, "Expected '(' after function name.");
+        
+        List<Program.Param> params = new ArrayList<>();
+        if (!check(TokenType.RPAREN)){
+            do{
+                Token paramType = parseBaseType("Expected parameter type.");
+                Token paramName = consume(TokenType.IDENT, "Expected parameter name.");
+                params.add(new Program.Param(paramType, paramName));
+            }while(match(TokenType.COMMA));
+        }
+
+        consume(TokenType.RPAREN, "Expected ')' after parameters.");
+        consume(TokenType.ARROW, "Expected '->' before return type.");
+        Token returnType = parseType("Expected return type.");
+        Stmt.Block body = parseBlock();
+        return new Program.FuncDecl(name, params, returnType, body);
+    }
+
+    private Token parseBaseType(String message){
+        if (match(TokenType.INT, TokenType.STRING, TokenType.CHAR, TokenType.BOOLEAN)){
+            return previous();
+        }
+        throw error(peek(), message);
+    }
+
+    private Token parseType(String message){
+        if (match(TokenType.INT, TokenType.STRING, TokenType.CHAR, TokenType.BOOLEAN, TokenType.VOID)){
+            return previous();
+        }
+        throw error(peek(), message);
+    }
+
+    private Stmt.Block parseBlock(){
+        consume(TokenType.LBRACE, "Expected '{' to start block.");
+        
+        List<Stmt> statements = new ArrayList<>();
+        while(!check(TokenType.RBRACE)){
+            try{
+                statements.add(parseStatement());
+            }catch (ParseException e){
+                synchronize();
+            }
+        }
+
+        consume(TokenType.RBRACE, "Expected '}' after block.");
+        return new Stmt.Block(statements);
+     }
+
+    private Stmt parseStatement(){
+        if (check(TokenType.INT) || check(TokenType.STRING) || check(TokenType.CHAR) || check(TokenType.BOOLEAN)){
+            return parseVarDecl();
+        }
+        if (check(TokenType.IF)) return parseIfStatement();
+        if (check(TokenType.WHILE)) return parseWhileStatement();
+        if (check(TokenType.PRINT)) return parsePrintStatement();
+        if (check(TokenType.RETURN)) return parseReturnStatement();
+        if (check(TokenType.BREAK)) return parseBreakStatement();
+        if (check(TokenType.CONTINUE)) return parseContinueStatement();
+        if (check(TokenType.IDENT) && checkNext(TokenType.EQUAL)) return parseAssignStatement();
+        return parseExpressionStatement();
+    }
+
+    private Stmt parseVarDecl(){
+        Token type = parseBaseType("Expected variable type.");
+        Token name = consume(TokenType.IDENT, "Expected variable name.");
+        Expr initializer = null;
+
+        if (match(TokenType.EQUAL)){
+            initializer = parseExpression();
+        }
+        consume(TokenType.SEMICOLON, "Expected ';' after variable declaration.");
+        return new Stmt.VarDecl(type, name, initializer);
+    }
+
+    private Stmt parseAssignStatement(){
+        Token name = consume(TokenType.IDENT, "Expected variable name.");
+        consume(TokenType.EQUAL, "Expected '=' in assignment.");
+        Expr value = parseExpression();
+        consume(TokenType.SEMICOLON, "Expected ';' after assignment.");
+        return new Stmt.Assign(name, value);
+    }
+
+    private Stmt parseIfStatement(){
+        Token keyword = consume(TokenType.IF, "Expected 'if'.");
+        consume(TokenType.LPAREN, "Expected '(' after 'if'.");
+        Expr condition = parseExpression();
+        consume(TokenType.RPAREN, "Expected ')' after condition.");
+        Stmt.Block thenBranch = parseBlock();
+
+        Stmt elseBranch = null;
+        if (match(TokenType.ELSE)){
+            if (check(TokenType.IF)){
+                elseBranch = parseIfStatement();
+            }else{
+                elseBranch = parseBlock();
+            }
+        }
+        return new Stmt.If(keyword, condition, thenBranch, elseBranch);
+    }
+
+    private Stmt parseWhileStatement(){
+        Token keyword = consume(TokenType.WHILE, "Expected 'while'.");
+        consume(TokenType.LPAREN, "Expected '(' after 'while'.");
+        Expr condition = parseExpression();
+        consume(TokenType.RPAREN, "Expected ')' after while condition.");
+        Stmt.Block body = parseBlock();
+        return new Stmt.While(keyword, condition, body);
+    }
+
+    private Stmt parsePrintStatement(){
+        Token keyword = consume(TokenType.PRINT, "Expected 'print'.");
+        consume(TokenType.LPAREN, "Expected '(' after 'print'.");
+        Expr expression = parseExpression();
+        consume(TokenType.RPAREN, "Expected ')' after print expression.");
+        consume(TokenType.SEMICOLON, "Expected ';' after print statement.");
+        return new Stmt.Print(keyword, expression);
+    }
+
+    private Stmt parseReturnStatement(){
+        Token keyword = consume(TokenType.RETURN, "Expected 'return'.");
+        Expr value = null;
+        if (!check(TokenType.SEMICOLON)){
+            value = parseExpression();
+        }
+        consume(TokenType.SEMICOLON, "Expected ';' after return statement.");
+        return new Stmt.Return(keyword, value);
+    }
+
+    private Stmt parseBreakStatement(){
+        Token keyword = consume(TokenType.BREAK, "Expected 'break'.");
+        consume(TokenType.SEMICOLON, "Expected ';' after 'break'.");
+        return new Stmt.Break(keyword);
+    }
+
+    private Stmt parseContinueStatement(){
+        Token keyword = consume(TokenType.CONTINUE, "Expected 'continue'.");
+        consume(TokenType.SEMICOLON, "Expected ';' after 'continue'.");
+        return new Stmt.Continue(keyword);
+    }
+
+    private Stmt parseExpressionStatement(){
+        Expr expr = parseExpression();
+        consume(TokenType.SEMICOLON, "Expected ';' after expression.");
+        return new Stmt.Expression(expr);
     }
 
 }

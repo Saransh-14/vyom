@@ -32,7 +32,7 @@ public class Lexer{
 		Map.entry("bool", TokenType.BOOLEAN),
 		Map.entry("char", TokenType.CHAR),
 		Map.entry("string", TokenType.STRING),
-		Map.entry("viod", TokenType.VOID),
+		Map.entry("void", TokenType.VOID),
 		Map.entry("true", TokenType.TRUE),
 		Map.entry("false", TokenType.FALSE)
 	);
