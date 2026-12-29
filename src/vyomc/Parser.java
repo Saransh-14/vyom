@@ -86,6 +86,32 @@ public class Parser {
         throw error(peek(), message);
     }
 
+    private void consumeSemicolon(String message) {
+        if (match(TokenType.SEMICOLON)) {
+            return;
+        }
+        Token prev = previous();
+        int col = prev.column() + prev.lexeme().length();
+        err.add(new ParseError("after '" + prev.lexeme() + "': " + message, prev.line(), col));
+
+        // Agar next token pehle se naye statement ya block end ka starter hai,
+        // toh throw mat karo — warna synchronize() agla valid statement khaa jayega.
+        if (isStatementBoundary()) {
+            return;
+        }
+        throw new ParseException();
+    }
+
+    private boolean isStatementBoundary() {
+        return switch (peek().type()) {
+            case INT, BOOLEAN, CHAR, STRING,
+                 IF, WHILE, PRINT, RETURN, BREAK, CONTINUE,
+                 RBRACE, EOF -> true;
+            case IDENT -> checkNext(TokenType.EQUAL);
+            default -> false;
+        };
+    }
+
 
     //used to throw internal errors
     private ParseException error(Token token, String message){
@@ -345,7 +371,7 @@ public class Parser {
         if (match(TokenType.EQUAL)){
             initializer = parseExpression();
         }
-        consume(TokenType.SEMICOLON, "Expected ';' after variable declaration.");
+        consumeSemicolon("Expected ';' after variable declaration.");
         return new Stmt.VarDecl(type, name, initializer);
     }
 
@@ -353,7 +379,7 @@ public class Parser {
         Token name = consume(TokenType.IDENT, "Expected variable name.");
         consume(TokenType.EQUAL, "Expected '=' in assignment.");
         Expr value = parseExpression();
-        consume(TokenType.SEMICOLON, "Expected ';' after assignment.");
+        consumeSemicolon("Expected ';' after assignment.");
         return new Stmt.Assign(name, value);
     }
 
@@ -389,7 +415,7 @@ public class Parser {
         consume(TokenType.LPAREN, "Expected '(' after 'print'.");
         Expr expression = parseExpression();
         consume(TokenType.RPAREN, "Expected ')' after print expression.");
-        consume(TokenType.SEMICOLON, "Expected ';' after print statement.");
+        consumeSemicolon("Expected ';' after print statement.");
         return new Stmt.Print(keyword, expression);
     }
 
@@ -399,7 +425,7 @@ public class Parser {
         if (!check(TokenType.SEMICOLON)){
             value = parseExpression();
         }
-        consume(TokenType.SEMICOLON, "Expected ';' after return statement.");
+        consumeSemicolon("Expected ';' after return statement.");
         return new Stmt.Return(keyword, value);
     }
 
@@ -411,13 +437,13 @@ public class Parser {
 
     private Stmt parseContinueStatement(){
         Token keyword = consume(TokenType.CONTINUE, "Expected 'continue'.");
-        consume(TokenType.SEMICOLON, "Expected ';' after 'continue'.");
+        consumeSemicolon("Expected ';' after 'continue'.");
         return new Stmt.Continue(keyword);
     }
 
     private Stmt parseExpressionStatement(){
         Expr expr = parseExpression();
-        consume(TokenType.SEMICOLON, "Expected ';' after expression.");
+        consumeSemicolon("Expected ';' after expression.");
         return new Stmt.Expression(expr);
     }
 

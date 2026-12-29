@@ -192,10 +192,17 @@ public class ParserTest {
 
         ParseResult missingSemi = parse(Files.readString(Path.of("examples/invalid/missing_semicolon.vym")));
         check("fixture missing_semicolon.vym: 1 parser error", missingSemi.err().size() == 1);
-        check("fixture missing_semicolon.vym: reports missing ';' at 'return'",
+        check("fixture missing_semicolon.vym: reports missing ';' after '10' at 2:15",
             missingSemi.err().size() == 1
+            && missingSemi.err().get(0).line() == 2
+            && missingSemi.err().get(0).column() == 15
             && missingSemi.err().get(0).message().contains("Expected ';'")
-            && missingSemi.err().get(0).message().contains("at 'return'"));
+            && missingSemi.err().get(0).message().contains("after '10'"));
+        var msStmts = missingSemi.program().functions().get(0).body().statements();
+        check("fixture missing_semicolon.vym: keeps VarDecl and Return in AST",
+            msStmts.size() == 2
+            && msStmts.get(0) instanceof Stmt.VarDecl
+            && msStmts.get(1) instanceof Stmt.Return);
     }
 
     private static void check(String label, boolean condition) {
